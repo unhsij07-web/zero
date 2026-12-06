@@ -60,4 +60,4 @@ jobs:
           target: google_apis
           script: |
             adb install -r android/app/build/outputs/apk/qa/app-qa.apk
-            maestro test __tests__/e2e -e APP_ID=com.anotherwhy.zero.qa
+            maestro test __tests__/e2e -e APP_ID=com.unhsij07.mymoney.qa

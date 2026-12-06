@@ -56,7 +56,7 @@ class TelegramNotificationListener : NotificationListenerService() {
 
     fun hasAccess(context: android.content.Context): Boolean {
       val enabledListeners =
-          Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_NOTIFICATION_LISTENERS)
+          Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
               ?: return false
       val component = ComponentName(context, TelegramNotificationListener::class.java).flattenToString()
       return enabledListeners.split(':').any { it.equals(component, ignoreCase = true) }

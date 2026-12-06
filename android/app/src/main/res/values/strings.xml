@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">zero</string>
+    <string name="app_name">MyMoney</string>
+    <string name="telegram_notification_listener_label">MyMoney Telegram expense capture</string>
 </resources>

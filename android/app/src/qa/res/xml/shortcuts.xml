@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The QA build's copy of src/main/res/xml/shortcuts.xml (its own package id).
-     Static launcher shortcuts (long-press zero's icon), straight to the
+     Static launcher shortcuts (long-press MyMoney's icon), straight to the
      quick-add sheet. The top two categories are added at run time
      (quickadd/LauncherShortcuts). The launcher adds NEW_TASK and CLEAR_TASK itself.
      targetPackage must be a literal: the launcher does not resolve a resource
@@ -16,7 +16,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.anotherwhy.zero.quickadd.QuickAddActivity"
-            android:targetPackage="com.anotherwhy.zero.qa">
+            android:targetPackage="com.unhsij07.mymoney.qa">
             <extra android:name="kind" android:value="expense" />
         </intent>
     </shortcut>
@@ -28,7 +28,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.anotherwhy.zero.quickadd.QuickAddActivity"
-            android:targetPackage="com.anotherwhy.zero.qa">
+            android:targetPackage="com.unhsij07.mymoney.qa">
             <extra android:name="kind" android:value="income" />
         </intent>
     </shortcut>

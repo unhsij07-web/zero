@@ -12,7 +12,10 @@ jest.mock('react-native-fs', () => ({
 
 jest.mock('@react-native-documents/picker', () => ({
   pick: jest.fn(async () => []),
-  types: {allFiles: 'public.item'},
+  keepLocalCopy: jest.fn(async () => [
+    {status: 'success', sourceUri: '', localUri: 'file:///tmp/documents/profile-photo-test.jpg'},
+  ]),
+  types: {allFiles: 'public.item', images: 'public.image'},
 }));
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));

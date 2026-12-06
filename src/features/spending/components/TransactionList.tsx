@@ -10,6 +10,7 @@ import {usePreference} from '../../../ui/hooks/usePreference';
 import {useFormatAmount} from '../../../ui/hooks/useFormatAmount';
 import {useFormatSpend} from '../../../ui/hooks/useFormatSpend';
 import {navigate} from '../../../platform/navigationUtils';
+import {formatDate} from '../../../domain/dates';
 import type {ExpenseWithCategory, RefundListRow} from '../../../domain/types';
 import {arrangeRows, listSortPreference} from '../listSort';
 import {toListRows, type ListRow} from '../listRows';
@@ -84,6 +85,7 @@ const TransactionListComponent: React.FC<TransactionListProps> = ({
   // Read once here and handed to every row, so rows subscribe to nothing (audit 2026-11-08 §8.3).
   const formatAmount = useFormatAmount();
   const formatSpend = useFormatSpend();
+  const todayKey = formatDate(new Date(), 'YYYY-MM-DD');
   const chosenSort = usePreference(listSortPreference);
   const sort = sortable ? chosenSort : 'date';
   const openSwipeableRef = useRef<{close: () => void} | null>(null);
@@ -177,12 +179,25 @@ const TransactionListComponent: React.FC<TransactionListProps> = ({
           edgeToEdge={edgeToEdge}
           tutorialSwipeRef={item.isFirstRow ? tutorialSwipeRef : undefined}
           dayLabel={item.dayLabel}
+          todayKey={todayKey}
           t={t}
           formatAmount={formatAmount}
         />
       );
     },
-    [colors, edgeToEdge, undo, handleEdit, remove, tutorialSwipeRef, undoHeightOf, t, formatAmount, formatSpend],
+    [
+      colors,
+      edgeToEdge,
+      undo,
+      handleEdit,
+      remove,
+      tutorialSwipeRef,
+      undoHeightOf,
+      todayKey,
+      t,
+      formatAmount,
+      formatSpend,
+    ],
   );
 
   const refreshControl = useMemo(

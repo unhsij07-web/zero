@@ -1,6 +1,6 @@
 /**
  * The seed generator (scripts/seed-backup.mjs) must produce a file the real
- * import path accepts: valid key, valid v5 envelope, every reference
+ * import path accepts: valid key, valid v6 envelope, every reference
  * resolvable by the planner, and a stable size per row so the 10k seed stays a
  * meaningful benchmark.
  */
@@ -27,10 +27,10 @@ describe('seed-backup.mjs', () => {
   const raw = generate(300);
   const parsed: unknown = JSON.parse(raw);
 
-  it('writes a v5 envelope with a valid provenance key', () => {
+  it('writes a v6 envelope with a valid provenance key', () => {
     const validation = validateExportEnvelope(parsed);
     expect(validation.success).toBe(true);
-    expect(validation.data?.version).toBe(5);
+    expect(validation.data?.version).toBe(6);
     expect(isValidExportKey(validation.data?.key)).toBe(true);
   });
 

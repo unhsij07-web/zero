@@ -1,14 +1,14 @@
 <div align="center">
     &nbsp;&nbsp;&nbsp;
-    <img src="assets/icons/adaptive-icon-light.png" height="300" alt="zero logo light">
-    <h1 align="center">zero - Minimal Expense Manager</h1>
+    <img src="assets/icons/adaptive-icon-light.png" height="300" alt="MyMoney logo light">
+    <h1 align="center">MyMoney - Minimal Expense Manager</h1>
 </div>
 
-zero is a lightweight, open-source expense tracking app for Android & iOS, built by [Lossless Protocols](https://lossless.dev). All your financial data stays on your device. No servers, no accounts, no analytics — the release build does not even hold the INTERNET permission.
+MyMoney is a lightweight, open-source expense tracking app for Android & iOS, built by [Lossless Protocols](https://lossless.dev). All your financial data stays on your device. No servers, no accounts, no analytics — the release build does not even hold the INTERNET permission.
 
 ## Get it
 
-- [Play Store](https://play.google.com/store/apps/details?id=com.anotherwhy.zero) · [App Store](https://apps.apple.com/in/app/zero-offline-expense-tracker/id6759560225)
+- [Play Store](https://play.google.com/store/apps/details?id=com.unhsij07.mymoney) · [App Store](https://apps.apple.com/in/app/zero-offline-expense-tracker/id6759560225)
 - [GitHub Releases](https://github.com/lossless-protocols-org/zero/releases) — every release carries the signed APK.
   The GitHub APK is signed with a different key than the Play build, so one cannot be installed over the other: **Settings → Export data** first, uninstall, install, import.
 
@@ -18,7 +18,7 @@ zero is a lightweight, open-source expense tracking app for Android & iOS, built
 - Bug reports: [#zero-bugs on Discord](https://discord.gg/2G7yYu9GY7) or a [GitHub issue](https://github.com/lossless-protocols-org/zero/issues/new/choose)
 - Email: hello@lossless.dev
 
-If zero crashes, it offers once, on the next launch, to share the error with us; nothing is sent unless you tap Share. The same log is in **Settings → Diagnostics**, where you can share or email it yourself. It holds error messages and code locations — never your transactions.
+If MyMoney crashes, it offers once, on the next launch, to share the error with us; nothing is sent unless you tap Share. The same log is in **Settings → Diagnostics**, where you can share or email it yourself. It holds error messages and code locations — never your transactions.
 
 ## Screenshots
 

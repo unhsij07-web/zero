@@ -81,9 +81,9 @@ def enableProguardInReleaseBuilds = true
 /**
  * The QA build (audit 2026-11-08 §6.3): the release build — R8, bundled JS —
  * under its own application id, signed with the debug key and named
- * "zero QA" (src/qa/res), so it installs beside the store build and never
+ * "MyMoney QA" (src/qa/res), so it installs beside the store build and never
  * touches its data (its launcher shortcuts: src/qa/res/xml). iOS has the same
- * split (ZERO_BUNDLE_ID, "zero QA").
+ * split (ZERO_BUNDLE_ID, "MyMoney QA").
  * `./gradlew assembleQa`.
  */
 def qaIdSuffix = ".qa"
@@ -95,7 +95,7 @@ android {
 
     namespace "com.anotherwhy.zero"
     defaultConfig {
-        applicationId "com.anotherwhy.zero"
+        applicationId "com.unhsij07.mymoney"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 24

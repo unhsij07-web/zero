@@ -18,15 +18,25 @@ const mockCounts = {
   accounts: 0,
   refunds: 0,
   incomes: 0,
+  loans: 0,
+  loanPayments: 0,
   total: 0,
 };
 const mockDeleteAllData = jest.fn(() => Promise.resolve());
+const mockGetAllLoanIds = jest.fn(() => Promise.resolve(['loan-1']));
+const mockCancelLoanReminder = jest.fn();
 const mockShowDialog = jest.fn((_opts: {message: string}) => Promise.resolve(false));
 const mockNavigate = jest.fn();
 
 jest.mock('../../../../../../src/data/services/deleteService', () => ({
   countAllRecords: () => Promise.resolve(mockCounts),
   deleteAllData: () => mockDeleteAllData(),
+}));
+jest.mock('../../../../../../src/data/services/loanService', () => ({
+  getAllLoanIds: () => mockGetAllLoanIds(),
+}));
+jest.mock('../../../../../../src/platform/loanNotifications', () => ({
+  cancelLoanReminder: (loanId: string) => mockCancelLoanReminder(loanId),
 }));
 jest.mock('../../../../../../src/ui/context/DialogContext', () => ({
   useDialog: () => ({showDialog: mockShowDialog, showAlert: jest.fn(() => Promise.resolve())}),
@@ -50,11 +60,13 @@ const setCounts = (c: Partial<typeof mockCounts>) => {
       accounts: 0,
       refunds: 0,
       incomes: 0,
+      loans: 0,
+      loanPayments: 0,
     },
     c,
   );
-  const {users, expenses, categories, debts, debtors, budgets, currencies} = mockCounts;
-  mockCounts.total = users + expenses + categories + debts + debtors + budgets + currencies;
+  const {users, expenses, categories, debts, debtors, budgets, currencies, loans, loanPayments} = mockCounts;
+  mockCounts.total = users + expenses + categories + debts + debtors + budgets + currencies + loans + loanPayments;
 };
 
 const pressGetStarted = async () => {
@@ -64,6 +76,8 @@ const pressGetStarted = async () => {
 
 beforeEach(() => {
   mockDeleteAllData.mockClear();
+  mockGetAllLoanIds.mockClear();
+  mockCancelLoanReminder.mockClear();
   mockShowDialog.mockClear();
   mockNavigate.mockClear();
   mockShowDialog.mockImplementation(() => Promise.resolve(false));
@@ -107,6 +121,15 @@ describe('Get Started on a device that already holds records', () => {
     setCounts({currencies: 1});
     await pressGetStarted();
     expect(mockShowDialog).not.toHaveBeenCalled();
+    expect(mockDeleteAllData).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels reminders for loans before clearing the database', async () => {
+    setCounts({loans: 1});
+    mockShowDialog.mockImplementation(() => Promise.resolve(true));
+    await pressGetStarted();
+    expect(mockGetAllLoanIds).toHaveBeenCalledTimes(1);
+    expect(mockCancelLoanReminder).toHaveBeenCalledWith('loan-1');
     expect(mockDeleteAllData).toHaveBeenCalledTimes(1);
   });
 

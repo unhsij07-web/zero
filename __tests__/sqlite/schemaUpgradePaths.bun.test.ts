@@ -117,7 +117,7 @@ describe('schema upgrade paths', () => {
   it('covers every shipped generation: migrations start at schema 1 and end at the current version', () => {
     expect(migrations.minVersion).toBe(1);
     expect(migrations.maxVersion).toBe(schema.version);
-    expect(schema.version).toBe(5);
+    expect(schema.version).toBe(6);
   });
 
   it.each([1, 2, 3, 4] as const)('schema %i → current, with the SQL the adapter runs, keeps every row', from => {

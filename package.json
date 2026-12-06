@@ -128,7 +128,8 @@
     "ios": {
       "modulesProvider": {
         "NativeWidgetBridge": "ZeroWidgetBridge",
-        "NativePendingEntries": "ZeroPendingEntries"
+        "NativePendingEntries": "ZeroPendingEntries",
+        "NativeLoanNotifications": "ZeroLoanNotifications"
       }
     }
   }

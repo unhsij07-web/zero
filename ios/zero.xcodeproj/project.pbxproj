@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03BB470A0025CF42532C9016 /* ZeroWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71248191A6E153A7E9C0CB84 /* ZeroWidgetStore.swift */; };
 		03E0B1DACDBAB33A3E7CC7DB /* ZeroPendingEntries.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2B60F82D8F6F3339A01F1C9A /* ZeroPendingEntries.mm */; };
+		051AF0E2458246BCA014DBB0 /* ZeroLoanNotifications.mm in Sources */ = {isa = PBXBuildFile; fileRef = 051AF0E2458246BCA014DBB1 /* ZeroLoanNotifications.mm */; };
 		0C80B921A6F3F58F76C31292 /* libPods-zero.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-zero.a */; };
 		0E759AF06C25A8788C6AB441 /* ZeroIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4399E71A84E16DDED83DE9 /* ZeroIntents.swift */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
@@ -78,6 +79,7 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = zero/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		24DF8DAD2E4D121692EE506C /* ZeroLinks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ZeroLinks.swift; sourceTree = "<group>"; };
 		2B60F82D8F6F3339A01F1C9A /* ZeroPendingEntries.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = ZeroPendingEntries.mm; sourceTree = "<group>"; };
+		051AF0E2458246BCA014DBB1 /* ZeroLoanNotifications.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = ZeroLoanNotifications.mm; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-zero.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-zero.debug.xcconfig"; path = "Target Support Files/Pods-zero/Pods-zero.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-zero.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-zero.release.xcconfig"; path = "Target Support Files/Pods-zero/Pods-zero.release.xcconfig"; sourceTree = "<group>"; };
 		582DD8B07BCC49B4943072B9 /* GoogleSansCode-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "GoogleSansCode-SemiBold.ttf"; path = "../assets/fonts/GoogleSansCode-SemiBold.ttf"; sourceTree = "<group>"; };
@@ -246,6 +248,7 @@
 				71248191A6E153A7E9C0CB84 /* ZeroWidgetStore.swift */,
 				D113C47FB22B2EF1FEAD00BA /* ZeroWidgetBridge.mm */,
 				2B60F82D8F6F3339A01F1C9A /* ZeroPendingEntries.mm */,
+				051AF0E2458246BCA014DBB1 /* ZeroLoanNotifications.mm */,
 				93045351432C93CDD6F47A40 /* ZeroWidgetStoreObjC.h */,
 			);
 			name = Widget;
@@ -464,6 +467,7 @@
 				0E759AF06C25A8788C6AB441 /* ZeroIntents.swift in Sources */,
 				347EACA538CB450DA05C47AD /* ZeroCards.swift in Sources */,
 				03E0B1DACDBAB33A3E7CC7DB /* ZeroPendingEntries.mm in Sources */,
+				051AF0E2458246BCA014DBB0 /* ZeroLoanNotifications.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -706,7 +710,7 @@
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				USE_HERMES = true;
 				ZERO_BUNDLE_ID = com.anotherwhy.zero;
-				ZERO_DISPLAY_NAME = zero;
+				ZERO_DISPLAY_NAME = MyMoney;
 			};
 			name = Debug;
 		};
@@ -790,7 +794,7 @@
 				USE_HERMES = true;
 				VALIDATE_PRODUCT = YES;
 				ZERO_BUNDLE_ID = com.anotherwhy.zero;
-				ZERO_DISPLAY_NAME = zero;
+				ZERO_DISPLAY_NAME = MyMoney;
 			};
 			name = Release;
 		};

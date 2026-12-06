@@ -4,6 +4,7 @@ import {Icon} from '../atoms/Icons';
 import {MeshAvatar} from '../atoms/MeshAvatar';
 import {useThemeColors} from '../hooks/useThemeColors';
 import {useRenameSheet, useUserName} from '../hooks/useUserName';
+import {useProfilePhoto} from '../hooks/useProfilePhoto';
 import {navigate} from '../../platform/navigationUtils';
 import {PrimaryText} from '../atoms/PrimaryText';
 import {gs, hitSlop} from '../globalStyles';
@@ -17,6 +18,7 @@ const HeaderContainerComponent: React.FC<HeaderContainerProps> = ({headerText}) 
   const colors = useThemeColors();
   const {t} = useTranslation();
   const {userName} = useUserName();
+  const profilePhotoUri = useProfilePhoto();
   const openRename = useRenameSheet();
 
   return (
@@ -33,6 +35,7 @@ const HeaderContainerComponent: React.FC<HeaderContainerProps> = ({headerText}) 
             bgColor={colors.accentGreen}
             textColor={colors.buttonText}
             meshColor={colors.buttonText}
+            photoUri={profilePhotoUri}
           />
         </TouchableOpacity>
         <PrimaryText size={16} weight="semibold" accessibilityRole="header">

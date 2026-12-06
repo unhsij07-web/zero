@@ -2,9 +2,15 @@ import {schemaMigrations, createTable, addColumns, unsafeExecuteSql} from '@nozb
 import {EXPENSES_TITLE_KEY_INDEX_SQL, EXPENSES_USER_DATE_INDEX_SQL, STATUS_INDEXES_SQL} from './indexes';
 import {TIMESTAMP_COLUMNS, V5_TABLES} from './v5Tables';
 import {V5_BACKFILL_SQL} from './v5Backfill';
+import {V6_TABLES} from './loanTables';
 
 export const migrations = schemaMigrations({
   migrations: [
+    {
+      // 3.0: installment plans and their due-date outcomes.
+      toVersion: 6,
+      steps: V6_TABLES.map(table => createTable(table)),
+    },
     {
       // 2.8: the last migration that rewrites rows (ZERO_SYSTEM_DESIGN.md §10).
       // New tables, new columns, then ONE idempotent SQL string that creates

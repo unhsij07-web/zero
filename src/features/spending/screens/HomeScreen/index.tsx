@@ -41,6 +41,7 @@ export const HomeScreen = () => {
         selectedMonth: month.index,
         selectedYear: month.year,
         availableYears: month.availableYears,
+        allowFuture: month.allowFuture,
         onSelect: month.select,
       },
     });

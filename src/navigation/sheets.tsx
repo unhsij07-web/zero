@@ -94,6 +94,7 @@ declare module 'react-native-actions-sheet' {
         selectedMonth?: number;
         selectedYear?: number;
         availableYears?: number[];
+        allowFuture?: boolean;
         onSelect?: (monthIndex: number, year: number) => void;
       };
     }>;

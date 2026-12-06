@@ -10,6 +10,9 @@ import type {ExportOutcome} from '../../../data/backup/export/exportFiles';
 import {isOnboardedPreference} from '../../../platform/onboarding';
 import {wipeUserStorage} from '../../../platform/storageInventory';
 import {appendErrorLog} from '../../../platform/errorLog';
+import {clearStoredProfilePhoto} from '../../../platform/profilePhoto';
+import {cancelLoanReminder} from '../../../platform/loanNotifications';
+import {getAllLoanIds} from '../../../data/services/loanService';
 
 /**
  * Settings' Data section: export results, delete everything, retry a failed
@@ -63,6 +66,9 @@ export const useDataActions = () => {
       if (!confirmed) return;
 
       try {
+        for (const loanId of await getAllLoanIds()) {
+          cancelLoanReminder(loanId);
+        }
         await deleteAllData();
       } catch (error) {
         // Never leave the user on a "deleted" screen with their data intact.
@@ -73,6 +79,11 @@ export const useDataActions = () => {
       // The data is gone; what was derived from it goes too (audit §3.10).
       // The flag first, so the onboarding stack replaces the screens that
       // would otherwise re-read the emptied store in the same render.
+      try {
+        await clearStoredProfilePhoto();
+      } catch (error) {
+        appendErrorLog(error, false);
+      }
       try {
         wipeUserStorage();
       } catch (error) {

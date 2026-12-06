@@ -64,11 +64,21 @@ it('the current month: today counts, no step forward, and no budget when none is
   expect(view.current.budget).toBeNull();
 });
 
-it('steps a month at a time, across a year, but never into the future', async () => {
+it('steps past months toward the current month across a year', async () => {
   const view = await showMonth(0, 2026);
   await act(() => view.current.month.shift(-1));
   expect(view.current.month.yearMonth).toBe('2025-12');
   await act(() => view.current.month.select(10, 2026));
   await act(() => view.current.month.shift(1));
   expect(view.current.month.yearMonth).toBe('2026-11');
+});
+
+it('browses future months for planned expenses', async () => {
+  const view = await showMonth(10, 2026);
+  expect(view.current.month.canGoForward).toBe(true);
+  await act(() => view.current.month.shift(1));
+  expect(view.current.month.yearMonth).toBe('2026-12');
+  await act(() => view.current.month.select(0, 2027));
+  expect(view.current.month.yearMonth).toBe('2027-01');
+  expect(view.current.month.canGoForward).toBe(true);
 });

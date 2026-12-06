@@ -69,6 +69,13 @@ it('draws every row once', async () => {
   expect(renders.sort()).toEqual(['e1', 'e2']);
 });
 
+it('marks expenses dated after today as upcoming', async () => {
+  jest.setSystemTime(new Date(2026, 10, 5, 12));
+  const future = {...month()[0]!, id: 'future', date: '2026-11-06T13:00:00'};
+  await renderInApp(list([future]));
+  expect(screen.getByText('transaction.upcoming')).toBeTruthy();
+});
+
 it('a refetch of the same rows, as new objects, re-renders no row', async () => {
   const view = await renderInApp(list(month()));
   renders.length = 0;

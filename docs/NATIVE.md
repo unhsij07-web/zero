@@ -45,8 +45,8 @@ This is everything outside `src/` that ships in the app or builds it: where it l
 
 - **The TurboModules stay in the app, not in `modules/<unit>` libraries** (the audit's §12.3 sketch). A library cannot depend on the app, and the bridge calls the app's widget and quick-add code. Extracting them would mean injecting those as interfaces, which is a cost with no user. The `bridge/` package and the split specs give the separation without it.
 - **A QA build on both platforms:**
-  - Android `qa` build type: release settings, id `com.anotherwhy.zero.qa`, name "zero QA", debug-signed (`./gradlew assembleQa`). The quick-add task affinity follows the installed id (`${applicationId}`). The static shortcuts need a literal `targetPackage` (the launcher does not resolve a resource there), so the QA build has its own `src/qa/res/xml/shortcuts.xml`; `__tests__/scripts/shortcuts.test.ts` pins each copy to its build's id.
-  - iOS "zero QA" (`com.anotherwhy.zeroqa`) through `ZERO_BUNDLE_ID` / `ZERO_DISPLAY_NAME`.
+  - Android `qa` build type: release settings, id `com.unhsij07.mymoney.qa`, name "MyMoney QA", debug-signed (`./gradlew assembleQa`). The quick-add task affinity follows the installed id (`${applicationId}`). The static shortcuts need a literal `targetPackage` (the launcher does not resolve a resource there), so the QA build has its own `src/qa/res/xml/shortcuts.xml`; `__tests__/scripts/shortcuts.test.ts` pins each copy to its build's id.
+  - iOS "MyMoney QA" (`com.anotherwhy.zeroqa`) through `ZERO_BUNDLE_ID` / `ZERO_DISPLAY_NAME`.
   - Never install a test build over the owner's store install.
 - **Hermes only.** The template's JavaScriptCore fallback (a floating `jsc-android`) is gone. Turning Hermes off is a build error.
 - **The midnight alarm is re-armed at every app start** (`ZeroWidgetProvider.rearmMidnight`), because alarms do not survive a reboot and not every launcher sends `APPWIDGET_UPDATE` at boot. No boot receiver is used: that would need `RECEIVE_BOOT_COMPLETED`, which the no-read allow list does not grant.

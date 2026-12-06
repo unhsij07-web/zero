@@ -33,7 +33,7 @@ import {useAvailableYears} from './useAvailableYears';
 export const useMonthView = () => {
   const dispatch = useAppDispatch();
   const userId = useAppSelector(selectUserId);
-  const nav = useMonthNavigation();
+  const nav = useMonthNavigation({allowFuture: true});
   const availableYears = useAvailableYears();
   const {yearMonth, isCurrentMonth, selectedYear, selectedMonthIndex} = nav;
 
@@ -95,6 +95,7 @@ export const useMonthView = () => {
       days,
       isCurrent: isCurrentMonth,
       canGoForward: nav.canGoForward,
+      allowFuture: nav.allowFuture,
       availableYears,
       select: nav.handleMonthYearSelect,
       shift: nav.shiftMonth,
@@ -108,6 +109,7 @@ export const useMonthView = () => {
       days,
       isCurrentMonth,
       nav.canGoForward,
+      nav.allowFuture,
       availableYears,
       nav.handleMonthYearSelect,
       nav.shiftMonth,

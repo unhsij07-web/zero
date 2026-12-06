@@ -105,6 +105,10 @@ type PlannedIncome = Omit<FileRow<'incomes'>, 'category' | 'account' | 'createdA
 /** `type` is already a DebtType: the schema folds free-text types into the two. */
 type PlannedDebt = Omit<FileRow<'debts'>, 'debtor' | 'createdAt' | 'updatedAt'> & Timestamps & {debtorTitle: string};
 
+type PlannedLoan = Omit<FileRow<'loans'>, 'createdAt' | 'updatedAt'> & Timestamps;
+
+type PlannedLoanPayment = Omit<FileRow<'loanPayments'>, 'createdAt' | 'updatedAt'> & Timestamps;
+
 export interface ImportStats {
   categories: number;
   debtors: number;
@@ -115,6 +119,8 @@ export interface ImportStats {
   accounts: number;
   refunds: number;
   incomes: number;
+  loans: number;
+  loanPayments: number;
   autoCreatedCategories: number;
   autoCreatedDebtors: number;
   /** Refunds left out because they did not fit their expense. */
@@ -135,6 +141,8 @@ interface ImportPlan {
   expenses: PlannedExpense[];
   incomes: PlannedIncome[];
   debts: PlannedDebt[];
+  loans: PlannedLoan[];
+  loanPayments: PlannedLoanPayment[];
   stats: ImportStats;
 }
 
@@ -386,6 +394,26 @@ export const buildImportPlan = (data: ExportData, now: number = Date.now()): Imp
   const currencies = Array.from(currenciesByCode.values());
   const accounts = Array.from(accountsByName.values());
   const budgets = Array.from(budgetsByKey.values());
+  const loanKeys = new Set<string>();
+  const loans: PlannedLoan[] = data.loans.map(loan => {
+    if (loanKeys.has(loan.key)) {
+      throw new Error('Backup contains duplicate loan references');
+    }
+    loanKeys.add(loan.key);
+    return {
+      ...loan,
+      ...timestampsOf({date: loan.startDate, createdAt: loan.createdAt, updatedAt: loan.updatedAt}, now),
+    };
+  });
+  const loanPayments: PlannedLoanPayment[] = data.loanPayments.map(payment => {
+    if (!loanKeys.has(payment.loanKey)) {
+      throw new Error('Backup contains an EMI payment without a matching loan');
+    }
+    return {
+      ...payment,
+      ...timestampsOf({date: payment.dueDate, createdAt: payment.createdAt, updatedAt: payment.updatedAt}, now),
+    };
+  });
 
   return {
     categories,
@@ -396,6 +424,8 @@ export const buildImportPlan = (data: ExportData, now: number = Date.now()): Imp
     expenses,
     incomes,
     debts,
+    loans,
+    loanPayments,
     stats: {
       categories: categories.length,
       debtors: debtors.length,
@@ -406,6 +436,8 @@ export const buildImportPlan = (data: ExportData, now: number = Date.now()): Imp
       accounts: accounts.length,
       refunds: refundCount,
       incomes: incomes.length,
+      loans: loans.length,
+      loanPayments: loanPayments.length,
       autoCreatedCategories,
       autoCreatedDebtors,
       rejectedRefunds,

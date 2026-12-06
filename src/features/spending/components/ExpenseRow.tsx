@@ -11,6 +11,7 @@ import {SwipeableRow} from '../../../ui/atoms/SwipeableRow';
 import type {RowExtraAction} from '../../../ui/hooks/useRowActions';
 import {navigate} from '../../../platform/navigationUtils';
 import {refundableRemainder} from '../../../domain/periodMath';
+import {formatDate, isIsoDay, toDayKey} from '../../../domain/dates';
 import type {ExpenseWithCategory} from '../../../domain/types';
 import {gs} from '../../../ui/globalStyles';
 import type {ExpenseListRow} from '../listRows';
@@ -25,6 +26,7 @@ interface ExpenseRowProps {
   edgeToEdge: boolean;
   tutorialSwipeRef?: React.RefObject<SwipeableMethods | null>;
   dayLabel: string;
+  todayKey: string;
   /** From the list, once: a row subscribes to nothing of its own (audit 2026-11-08 §8.3). */
   t: TFunction;
   formatAmount: (amount: number) => string;
@@ -56,14 +58,30 @@ const sameProps = (a: ExpenseRowProps, b: ExpenseRowProps): boolean =>
   a.edgeToEdge === b.edgeToEdge &&
   a.tutorialSwipeRef === b.tutorialSwipeRef &&
   a.dayLabel === b.dayLabel &&
+  a.todayKey === b.todayKey &&
   a.t === b.t &&
   a.formatAmount === b.formatAmount;
 
 /** An expense in a spending list: swipe to edit or delete, long-press for "Got money back". */
 export const ExpenseRow: React.FC<ExpenseRowProps> = React.memo(
-  ({expense, colors, onEdit, onDelete, openSwipeableRef, edgeToEdge, tutorialSwipeRef, dayLabel, t, formatAmount}) => {
+  ({
+    expense,
+    colors,
+    onEdit,
+    onDelete,
+    openSwipeableRef,
+    edgeToEdge,
+    tutorialSwipeRef,
+    dayLabel,
+    todayKey,
+    t,
+    formatAmount,
+  }) => {
     const amount = formatAmount(expense.amount);
     const categoryName = expense.category?.name ? displayCategoryName(expense.category.name, t) : undefined;
+    const expenseDay = toDayKey(expense.date);
+    const isUpcoming = isIsoDay(expenseDay) && expenseDay > todayKey;
+    const upcomingLabel = isUpcoming ? t('transaction.upcoming') : '';
 
     const handleEdit = useCallback(() => {
       onEdit(expense);
@@ -105,7 +123,15 @@ export const ExpenseRow: React.FC<ExpenseRowProps> = React.memo(
           onDelete={handleDelete}
           extraActions={extraActions}
           menuTitle={expense.title}
-          accessibilityLabel={[expense.title, amount, refundedLabel, categoryName, expense.description, dayLabel]
+          accessibilityLabel={[
+            expense.title,
+            amount,
+            refundedLabel,
+            upcomingLabel,
+            categoryName,
+            expense.description,
+            dayLabel,
+          ]
             .filter(Boolean)
             .join(', ')}
           colors={colors}
@@ -131,9 +157,18 @@ export const ExpenseRow: React.FC<ExpenseRowProps> = React.memo(
                 />
               </View>
               <View style={[gs.flex1, gs.gap2]}>
-                <PrimaryText weight="medium" numberOfLines={1}>
-                  {expense.title}
-                </PrimaryText>
+                <View style={[gs.rowCenter, gs.gap6]}>
+                  <PrimaryText weight="medium" numberOfLines={1} style={gs.flex1}>
+                    {expense.title}
+                  </PrimaryText>
+                  {isUpcoming ? (
+                    <View style={[gs.px5, gs.py3, gs.rounded5, {backgroundColor: colors.secondaryAccent}]}>
+                      <PrimaryText size={10} color={colors.secondaryText}>
+                        {upcomingLabel}
+                      </PrimaryText>
+                    </View>
+                  ) : null}
+                </View>
                 <PrimaryText size={11} color={colors.secondaryText} numberOfLines={1}>
                   {categoryName}
                   {expense.description ? ` · ${expense.description}` : ''}

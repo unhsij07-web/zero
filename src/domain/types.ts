@@ -135,6 +135,29 @@ export interface IncomeData {
   updatedAt: number;
 }
 
+export type LoanPaymentStatus = 'paid' | 'insufficient';
+
+export interface LoanPaymentData {
+  id: string;
+  loanId: string;
+  dueDate: IsoDay;
+  amount: number;
+  status: LoanPaymentStatus;
+  createdAt: number;
+}
+
+export interface LoanData {
+  id: string;
+  name: string;
+  totalAmount: number;
+  monthlyEmi: number;
+  dueDay: number;
+  startDate: IsoDay;
+  remainingBalance: number;
+  nextDueDate: IsoDay | null;
+  payments: LoanPaymentData[];
+}
+
 /**
  * The flow figures of one period (the income statement). Spent is net of the
  * refunds dated in the period; kept = received − spent, never cumulative.

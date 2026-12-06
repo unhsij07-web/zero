@@ -15,6 +15,8 @@ const emptyData: ExportData = {
   budgets: [],
   accounts: [],
   incomes: [],
+  loans: [],
+  loanPayments: [],
 };
 
 /** The planned categories of one kind (every plan also holds the income category money in lands in). */
@@ -176,6 +178,8 @@ describe('buildImportPlan — empty payload', () => {
       accounts: 1,
       refunds: 0,
       incomes: 0,
+      loans: 0,
+      loanPayments: 0,
       autoCreatedCategories: 0,
       autoCreatedDebtors: 0,
       rejectedRefunds: 0,

@@ -18,7 +18,7 @@ const targetsOf = (sourceSet: string): string[] => {
 };
 
 it('reads the ids from build.gradle', () => {
-  expect(applicationId).toBe('com.anotherwhy.zero');
+  expect(applicationId).toBe('com.unhsij07.mymoney');
   expect(qaSuffix).toBe('.qa');
 });
 

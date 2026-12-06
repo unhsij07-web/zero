@@ -23,6 +23,7 @@ import './src/platform/globalErrorHandler';
 import {getReportMeta} from './src/platform/reportMeta';
 import {startWidgetPublisher} from './src/features/widgets/publish';
 import {bootstrapSession} from './src/store/bootstrapSession';
+import {LoanPaymentRunner} from './src/features/loans/LoanPaymentRunner';
 import {startSession} from './src/store/startSession';
 import {followSession} from './src/store/followSession';
 import {deepLinking} from './src/navigation/linking';
@@ -239,6 +240,7 @@ const App = () => {
                 <SheetProvider>
                   <NavigationContainer ref={setNavigationRef} linking={{...deepLinking, enabled: isOnboarded}}>
                     <View style={dbStyles.appRoot}>
+                      <LoanPaymentRunner />
                       <MigrationWarningBanner />
                       <CrashReportPrompt />
                       <DataErrorDialog />

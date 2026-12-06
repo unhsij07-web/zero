@@ -1,4 +1,4 @@
-import {ScrollView, Switch, TouchableOpacity, View} from 'react-native';
+import {Platform, ScrollView, Switch, TouchableOpacity, View} from 'react-native';
 import React, {useCallback} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Icon} from '../../../../ui/atoms/Icons';
@@ -12,15 +12,17 @@ import {gs, hitSlop} from '../../../../ui/globalStyles';
 import {DataErrorBanner} from '../../../../ui/atoms/DataErrorBanner';
 import {SettingsRow} from '../../components/SettingsRow';
 import {SettingsSection} from '../../components/SettingsSection';
+import {CustomInput} from '../../../../ui/atoms/CustomInput';
 import {logRejection} from '../../../../platform/errorLog';
 import {useExportFile} from './useExportFile';
 import {useSettingsSheets} from './useSettingsSheets';
 import {MigrationRetryCard} from './MigrationRetryCard';
+import {MeshAvatar} from '../../../../ui/atoms/MeshAvatar';
 
 export const SettingsScreen = () => {
   const {t} = useTranslation();
   const settings = useSettings();
-  const {appVersion, colors, userName, preferences, budget, links, data} = settings;
+  const {appVersion, colors, userName, preferences, profilePhoto, telegramAutoExpense, budget, links, data} = settings;
   const formatAmount = useFormatAmount();
   const {exportData, exportCsvFile} = useExportFile(data.onExportResult, data.requestStorageViaDialog);
   const {
@@ -39,10 +41,8 @@ export const SettingsScreen = () => {
     navigate('DiagnosticsScreen');
   }, []);
 
-  // Deliberately NOT dismissKeyboardOnTouch: this screen has no text input
-  // (name, currency and budget are all edited in sheets), and the wrapper it
-  // adds swallows the touch responder before the ScrollView can have it — see
-  // the note in PrimaryView.
+  // Keep the keyboard focused in the Telegram filter field; the wrapper
+  // dismisses it before the ScrollView can receive taps.
   return (
     <PrimaryView colors={colors}>
       <DataErrorBanner domains={['budget', 'category', 'currency']} />
@@ -65,6 +65,42 @@ export const SettingsScreen = () => {
         <MigrationRetryCard onRetry={data.retryMigrations} />
 
         <SettingsSection title={t('settings.sectionPersonalization')}>
+          <View style={[gs.rowCenter, gs.px14, gs.py12, gs.gap10]}>
+            <TouchableOpacity
+              onPress={profilePhoto.choosePhoto}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.changeProfilePhoto')}>
+              <MeshAvatar
+                name={userName ?? ''}
+                size={56}
+                bgColor={colors.accentGreen}
+                textColor={colors.buttonText}
+                meshColor={colors.buttonText}
+                photoUri={profilePhoto.photoUri}
+              />
+            </TouchableOpacity>
+            <View style={[gs.flex1, gs.gap2]}>
+              <PrimaryText size={14} weight="medium">
+                {userName}
+              </PrimaryText>
+              <PrimaryText size={11} color={colors.secondaryText}>
+                {t('settings.tapToChangePhoto')}
+              </PrimaryText>
+            </View>
+            {profilePhoto.photoUri ? (
+              <TouchableOpacity
+                onPress={profilePhoto.removePhoto}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('settings.removeProfilePhoto')}
+                style={[gs.minTouch, gs.center, gs.px8]}>
+                <PrimaryText size={12} color={colors.accentRed}>
+                  {t('settings.removeProfilePhoto')}
+                </PrimaryText>
+              </TouchableOpacity>
+            ) : null}
+          </View>
           <SettingsRow
             icon="sun-moon"
             label={t('settings.theme')}
@@ -169,6 +205,54 @@ export const SettingsScreen = () => {
             accessibilityState={{checked: preferences.widgetAmounts.shown}}
           />
         </SettingsSection>
+
+        {Platform.OS === 'android' ? (
+          <SettingsSection title={t('settings.sectionAutomation')}>
+            <SettingsRow
+              icon="message-circle"
+              label={t('settings.telegramAutoExpense')}
+              subtitle={t('settings.telegramAutoExpenseSubtitle')}
+              onPress={() => void telegramAutoExpense.toggleEnabled()}
+              hideChevron
+              valueNode={
+                <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                  <Switch
+                    value={telegramAutoExpense.enabled}
+                    trackColor={{false: colors.secondaryAccent, true: colors.accentGreen}}
+                  />
+                </View>
+              }
+              accessibilityRole="switch"
+              accessibilityState={{checked: telegramAutoExpense.enabled}}
+            />
+            <View style={[gs.px14, gs.py8]}>
+              <CustomInput
+                colors={colors}
+                input={telegramAutoExpense.filter}
+                setInput={telegramAutoExpense.setFilter}
+                label={t('settings.telegramFilter')}
+                placeholder={t('settings.telegramFilterPlaceholder')}
+                autoCapitalize="none"
+                maxLength={100}
+              />
+              <PrimaryText size={11} color={colors.secondaryText} style={gs.mt2}>
+                {t('settings.telegramFilterHint')}
+              </PrimaryText>
+            </View>
+            <SettingsRow
+              icon="bell"
+              label={t('settings.telegramNotificationAccess')}
+              subtitle={
+                telegramAutoExpense.accessGranted === null
+                  ? t('settings.telegramAccessChecking')
+                  : telegramAutoExpense.accessGranted
+                    ? t('settings.telegramAccessGranted')
+                    : t('settings.telegramAccessNotGranted')
+              }
+              onPress={telegramAutoExpense.openAccessSettings}
+            />
+          </SettingsSection>
+        ) : null}
 
         <SettingsSection title={t('settings.sectionData')}>
           <SettingsRow

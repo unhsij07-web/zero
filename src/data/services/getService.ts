@@ -5,6 +5,8 @@ import {Currency} from '../database/models/Currency';
 import {Debtor} from '../database/models/Debtor';
 import {Budget} from '../database/models/Budget';
 import {Account} from '../database/models/Account';
+import {Loan} from '../database/models/Loan';
+import {LoanPayment} from '../database/models/LoanPayment';
 import {toCategoryKind} from './categoryKind';
 import {sanitizeString, DEFAULTS} from '../../domain/sanitize';
 import {normalizeDebtType} from '../../domain/debtType';
@@ -59,6 +61,25 @@ interface RawIncomeRow {
   created_at: number;
   updated_at: number;
 }
+interface RawLoanRow {
+  id: string;
+  name: string;
+  total_amount: number;
+  monthly_emi: number;
+  due_day: number;
+  start_date: string;
+  active: boolean;
+  created_at: number;
+  updated_at: number;
+}
+interface RawLoanPaymentRow {
+  loan_id: string;
+  due_date: string;
+  amount: number;
+  status: string;
+  created_at: number;
+  updated_at: number;
+}
 
 const assertColumns = (row: object | undefined, columns: readonly string[], table: string): void => {
   if (!row) {
@@ -82,7 +103,9 @@ export const getAllData = async (): Promise<ExportDraft | null> => {
     const debtRows: Promise<RawDebtRow[]> = database.get('debts').query().unsafeFetchRaw();
     const refundRows: Promise<RawRefundRow[]> = database.get('refunds').query().unsafeFetchRaw();
     const incomeRows: Promise<RawIncomeRow[]> = database.get('incomes').query().unsafeFetchRaw();
-    const [users, categories, expenses, currencies, debtors, debts, budgets, accounts, refunds, incomes] =
+    const loanRows: Promise<RawLoanRow[]> = database.get('loans').query().unsafeFetchRaw();
+    const loanPaymentRows: Promise<RawLoanPaymentRow[]> = database.get('loan_payments').query().unsafeFetchRaw();
+    const [users, categories, expenses, currencies, debtors, debts, budgets, accounts, refunds, incomes, loans, loanPayments] =
       await Promise.all([
         database.get<User>('users').query().fetch(),
         database.get<Category>('categories').query().fetch(),
@@ -94,6 +117,8 @@ export const getAllData = async (): Promise<ExportDraft | null> => {
         database.get<Account>('accounts').query().fetch(),
         refundRows,
         incomeRows,
+        loanRows,
+        loanPaymentRows,
       ]);
 
     // Raw rows skip the model layer's column mapping, so a renamed column
@@ -107,6 +132,8 @@ export const getAllData = async (): Promise<ExportDraft | null> => {
     assertColumns(debts[0], ['amount', 'description', 'debtor_id', 'date', 'type', 'created_at'], 'debts');
     assertColumns(refunds[0], ['expense_id', 'amount', 'date', 'note', 'created_at'], 'refunds');
     assertColumns(incomes[0], ['category_id', 'account_id', 'amount', 'date', 'note', 'created_at'], 'incomes');
+    assertColumns(loans[0], ['id', 'name', 'total_amount', 'monthly_emi', 'due_day', 'start_date', 'active'], 'loans');
+    assertColumns(loanPayments[0], ['loan_id', 'due_date', 'amount', 'status'], 'loan_payments');
 
     // Accounts are referenced by name; entries on the default account omit it.
     const accountNameById = new Map(accounts.map(a => [a.id, a.name]));
@@ -131,6 +158,10 @@ export const getAllData = async (): Promise<ExportDraft | null> => {
     debtors.forEach(d => {
       debtorMap.set(d.id, d.title);
     });
+    const loanKeys = new Set(loans.map(loan => loan.id));
+    if (loanPayments.some(payment => !loanKeys.has(payment.loan_id))) {
+      throw new Error('A loan payment references a missing loan');
+    }
 
     return {
       users: users.map(u => ({
@@ -224,6 +255,25 @@ export const getAllData = async (): Promise<ExportDraft | null> => {
         account: accountRef(i.account_id),
         createdAt: i.created_at,
         updatedAt: i.updated_at,
+      })),
+      loans: loans.map(loan => ({
+        key: loan.id,
+        name: loan.name,
+        totalAmount: loan.total_amount,
+        monthlyEmi: loan.monthly_emi,
+        dueDay: loan.due_day,
+        startDate: loan.start_date,
+        active: loan.active,
+        createdAt: loan.created_at,
+        updatedAt: loan.updated_at,
+      })),
+      loanPayments: loanPayments.map(payment => ({
+        loanKey: payment.loan_id,
+        dueDate: payment.due_date,
+        amount: payment.amount,
+        status: payment.status,
+        createdAt: payment.created_at,
+        updatedAt: payment.updated_at,
       })),
     };
   } catch (error) {

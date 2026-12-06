@@ -195,6 +195,18 @@ export const ExistingUserScreen = () => {
                 count={syncStats.incomes}
                 colors={colors}
               />
+              <SyncStatusItem
+                label={t('existingUser.syncLoans')}
+                status={syncStatus.loans}
+                count={syncStats.loans}
+                colors={colors}
+              />
+              <SyncStatusItem
+                label={t('existingUser.syncLoanPayments')}
+                status={syncStatus.loanPayments}
+                count={syncStats.loanPayments}
+                colors={colors}
+              />
               <SyncStatusItem label={t('existingUser.syncCurrency')} status={syncStatus.currencies} colors={colors} />
 
               {isSyncComplete && syncStats.autoCreated > 0 && (

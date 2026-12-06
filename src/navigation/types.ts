@@ -6,6 +6,7 @@ export type TabParamList = {
   ReportsScreen: undefined;
   CategoryScreen: undefined;
   MoneyScreen: undefined;
+  LoansScreen: undefined;
 };
 
 /**
@@ -26,6 +27,7 @@ export type HomeStackParamList = {
   RefundScreen: {expenseId: string; refundId?: string};
   /** `yearMonth`: the month the Money tab showed; the date defaults into it. */
   AddIncomeScreen: {yearMonth?: string};
+  AddLoanScreen: undefined;
   UpdateIncomeScreen: {incomeId: string};
   AddCategoryScreen: undefined;
   UpdateCategoryScreen: {categoryId: string};

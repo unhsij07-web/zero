@@ -230,7 +230,7 @@ for (let month = new Date(start.getFullYear(), start.getMonth() + 1, 1); month <
 const stamped = row => ({createdAt: epochOf(row.date), updatedAt: epochOf(row.date)});
 const envelope = {
   key,
-  version: 5,
+  version: 6,
   data: {
     users: [{username: 'Seed', email: ''}],
     categories: [...categories, ...incomeCategories],
@@ -261,6 +261,8 @@ const envelope = {
       },
     ],
     incomes: incomes.map(income => ({...income, ...stamped(income)})),
+    loans: [],
+    loanPayments: [],
   },
 };
 

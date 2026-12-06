@@ -7,6 +7,8 @@ import {navigate} from '../../../../platform/navigationUtils';
 import {useDialog} from '../../../../ui/context/DialogContext';
 import {isOnboardedPreference} from '../../../../platform/onboarding';
 import {appendErrorLog} from '../../../../platform/errorLog';
+import {cancelLoanReminder} from '../../../../platform/loanNotifications';
+import {getAllLoanIds} from '../../../../data/services/loanService';
 
 type ShowDialog = ReturnType<typeof useDialog>['showDialog'];
 
@@ -22,7 +24,14 @@ const askAboutExistingRecords = async (
       : 'cancel';
 
   // Seeded categories and the currency row are not something the user entered.
-  const entered = counts.expenses + counts.refunds + counts.incomes + counts.debts + counts.debtors + counts.budgets;
+  const entered =
+    counts.expenses +
+    counts.refunds +
+    counts.incomes +
+    counts.debts +
+    counts.debtors +
+    counts.budgets +
+    counts.loans;
   if (entered === 0) {
     return 'delete';
   }
@@ -101,6 +110,11 @@ export const useWelcome = () => {
 
       if (counts.total > 0) {
         try {
+          if (counts.loans > 0) {
+            for (const loanId of await getAllLoanIds()) {
+              cancelLoanReminder(loanId);
+            }
+          }
           await deleteAllData();
         } catch (error) {
           appendErrorLog(error, false);

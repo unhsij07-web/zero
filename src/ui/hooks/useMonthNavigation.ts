@@ -28,7 +28,13 @@ import {toYearMonth} from '../../domain/dates';
  * keeps the process alive for days); a month picked on purpose stays put
  * (audit 2026-11-08 §3.9). The Money tab's own month uses the same reducer.
  */
-export const useMonthNavigation = ({shared = true}: {shared?: boolean} = {}) => {
+export const useMonthNavigation = ({
+  shared = true,
+  allowFuture = false,
+}: {
+  shared?: boolean;
+  allowFuture?: boolean;
+} = {}) => {
   const dispatch = useAppDispatch();
   const {i18n} = useTranslation();
   const sharedMonthIndex = useAppSelector(selectMonthIndex);
@@ -72,9 +78,8 @@ export const useMonthNavigation = ({shared = true}: {shared?: boolean} = {}) => 
 
   const handleMonthYearSelect = select;
 
-  // Future months are not browsable (the picker greys them out too): there is
-  // nothing to show, and the "current month" maths assumes the past.
-  const canGoForward = !isCurrentMonth && (selectedYear < currentYear || selectedMonthIndex < currentMonthIndex);
+  const canGoForward =
+    allowFuture || (!isCurrentMonth && (selectedYear < currentYear || selectedMonthIndex < currentMonthIndex));
 
   const shiftMonth = useCallback(
     (delta: 1 | -1) => {
@@ -88,12 +93,15 @@ export const useMonthNavigation = ({shared = true}: {shared?: boolean} = {}) => 
         year += 1;
       }
       const now = new Date();
-      if (year > now.getFullYear() || (year === now.getFullYear() && monthIndex > now.getMonth())) {
+      if (
+        !allowFuture &&
+        (year > now.getFullYear() || (year === now.getFullYear() && monthIndex > now.getMonth()))
+      ) {
         return;
       }
       select(monthIndex, year);
     },
-    [select, selectedMonthIndex, selectedYear],
+    [allowFuture, select, selectedMonthIndex, selectedYear],
   );
 
   return {
@@ -105,6 +113,7 @@ export const useMonthNavigation = ({shared = true}: {shared?: boolean} = {}) => 
     isCurrentMonth,
     currentYear,
     canGoForward,
+    allowFuture,
     handleMonthYearSelect,
     shiftMonth,
   };

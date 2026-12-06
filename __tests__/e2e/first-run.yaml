@@ -3,14 +3,14 @@
 # run it on an emulator or a test device, never on a phone with real data.
 #
 #   bun run test:e2e                       (every flow in this folder)
-#   maestro test __tests__/e2e/first-run.yaml -e APP_ID=com.anotherwhy.zero.qa
+#   maestro test __tests__/e2e/first-run.yaml -e APP_ID=com.unhsij07.mymoney.qa
 #
 # Selectors are the English copy and accessibility labels (src/i18n/locales/en.json),
 # so a copy change shows up here as a failing step, not a silent pass. Every step
 # was checked by hand on the QA build (Android emulator, 2026-11-09).
 appId: ${APP_ID}
 env:
-  APP_ID: com.anotherwhy.zero
+  APP_ID: com.unhsij07.mymoney
 ---
 - launchApp:
     clearState: true

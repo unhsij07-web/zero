@@ -56,7 +56,7 @@ describe('export round trip', () => {
     jest.restoreAllMocks();
   });
 
-  it('exports compact JSON that re-imports to identical content, and reads expenses/debts as raw rows', async () => {
+  it('exports compact JSON that re-imports to identical content, and reads large tables as raw rows', async () => {
     const seed = loadSeed(2000);
     await importAllData(seed);
 
@@ -77,9 +77,9 @@ describe('export round trip', () => {
     const first = await exportViaScreen();
     jest.restoreAllMocks();
 
-    // v5: the two new flow tables are read raw too; none of the four is hydrated.
-    expect(rawTables.sort()).toEqual(['debts', 'expenses', 'incomes', 'refunds']);
-    for (const table of ['expenses', 'debts', 'refunds', 'incomes']) {
+    // Flow, loan and payment rows are read raw; none is hydrated for export.
+    expect(rawTables.sort()).toEqual(['debts', 'expenses', 'incomes', 'loan_payments', 'loans', 'refunds']);
+    for (const table of ['expenses', 'debts', 'refunds', 'incomes', 'loans', 'loan_payments']) {
       expect(hydratedTables).not.toContain(table);
     }
 

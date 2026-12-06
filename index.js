@@ -3,6 +3,7 @@ import 'react-native-get-random-values';
 import {AppRegistry, Platform} from 'react-native';
 import App from './App';
 import {QuickAddRoot} from './src/features/widgets/quickAdd/QuickAddRoot';
+import {processTelegramNotification} from './src/features/telegram/telegramAutoExpenseTask';
 import {name as appName} from './app.json';
 
 AppRegistry.registerComponent(appName, () => App);
@@ -11,4 +12,5 @@ AppRegistry.registerComponent(appName, () => App);
 // it registers no second root (audit 2026-11-08 §6.2).
 if (Platform.OS === 'android') {
   AppRegistry.registerComponent('zeroQuickAdd', () => QuickAddRoot);
+  AppRegistry.registerHeadlessTask('TelegramAutoExpense', () => processTelegramNotification);
 }

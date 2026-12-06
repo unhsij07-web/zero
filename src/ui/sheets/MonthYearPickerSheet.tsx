@@ -13,7 +13,7 @@ import {gs} from '../globalStyles';
 export const MonthYearPickerSheet: React.FC<SheetProps<'month-year-picker-sheet'>> = React.memo(props => {
   const {t, i18n} = useTranslation();
   const colors = useThemeColors();
-  const {selectedMonth, selectedYear, availableYears, onSelect} = props.payload ?? {};
+  const {selectedMonth, selectedYear, availableYears, allowFuture, onSelect} = props.payload ?? {};
 
   // Computed per render, not at module load: month names must follow a runtime
   // language change, and a cached "current year" goes stale on New Year's Eve.
@@ -35,6 +35,9 @@ export const MonthYearPickerSheet: React.FC<SheetProps<'month-year-picker-sheet'
 
   const isMonthDisabled = useCallback(
     (monthIndex: number) => {
+      if (allowFuture) {
+        return false;
+      }
       if (pickerYear < currentYear) {
         return false;
       }
@@ -43,7 +46,7 @@ export const MonthYearPickerSheet: React.FC<SheetProps<'month-year-picker-sheet'
       }
       return monthIndex > new Date().getMonth();
     },
-    [pickerYear, currentYear],
+    [allowFuture, pickerYear, currentYear],
   );
 
   return (

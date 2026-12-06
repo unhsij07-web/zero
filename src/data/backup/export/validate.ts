@@ -128,6 +128,27 @@ const budgetSchema = z.object({
   category: z.object({name: field}).optional(),
 });
 
+const loanSchema = z.object({
+  key: field.min(1),
+  name: field.min(1),
+  totalAmount: positiveAmount,
+  monthlyEmi: positiveAmount,
+  dueDay: z.number({error: 'must be a number'}).int().min(1).max(31),
+  startDate: isoDay,
+  active: z.boolean(),
+  createdAt: timestamp.optional(),
+  updatedAt: timestamp.optional(),
+});
+
+const loanPaymentSchema = z.object({
+  loanKey: field,
+  dueDate: isoDay,
+  amount: positiveAmount,
+  status: z.enum(['paid', 'insufficient'], {error: "must be 'paid' or 'insufficient'"}),
+  createdAt: timestamp.optional(),
+  updatedAt: timestamp.optional(),
+});
+
 const exportDataSchema = z.object({
   // A tuple with a rest element, not min(1): the type then says users[0] exists (M20).
   users: z.tuple([userSchema], userSchema),
@@ -140,6 +161,8 @@ const exportDataSchema = z.object({
   // v5. Older files have neither; the planner always creates the default account.
   accounts: z.array(accountSchema).default([]),
   incomes: z.array(incomeSchema).default([]),
+  loans: z.array(loanSchema).default([]),
+  loanPayments: z.array(loanPaymentSchema).default([]),
 });
 
 const exportEnvelopeSchema = z.object({

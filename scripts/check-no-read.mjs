@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * The no-read gate (2.8, design §14). zero never reads SMS, call logs,
- * contacts, notifications, other apps or the clipboard, and has no network.
+ * contacts, non-Telegram notifications or the clipboard, and has no network.
+ * Telegram notifications are read only after the user enables the feature,
+ * grants Android Notification access, and supplies a local title/text filter.
  * This proves it from the files the stores read, not from intentions:
  *
  *   source (default, CI): every Android manifest that ships (the app's, minus
@@ -41,7 +43,17 @@ const ALLOWED_ANDROID = {
   // on the document picker and MediaStore need no permission at all.
   'android.permission.READ_EXTERNAL_STORAGE': {maxSdk: 32},
   'android.permission.WRITE_EXTERNAL_STORAGE': {maxSdk: 32},
+  // Local EMI reminders need runtime notification permission and reboot recovery.
+  'android.permission.POST_NOTIFICATIONS': {},
+  'android.permission.RECEIVE_BOOT_COMPLETED': {},
 };
+
+/** Only this explicitly user-enabled service may bind to Android notifications. */
+const ALLOWED_NOTIFICATION_LISTENER = new Set([
+  '.telegram.TelegramNotificationListener',
+  'com.anotherwhy.zero.telegram.TelegramNotificationListener',
+]);
+const NOTIFICATION_LISTENER_PERMISSION = 'android.permission.BIND_NOTIFICATION_LISTENER_SERVICE';
 
 /** AndroidX declares this for the app's own non-exported receivers; it guards zero's own broadcasts. */
 const OWN_RECEIVER_PERMISSION = '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION';
@@ -137,6 +149,29 @@ const manifestPermissions = xml => {
   return out;
 };
 
+/** The user-granted system binding is allowed only on zero's exact listener, never as a uses-permission. */
+const checkAndroidNotificationListenerServices = (xml, where) => {
+  for (const match of xml.matchAll(/<service\b([^>]*)>([\s\S]*?)<\/service\s*>|<service\b([^>]*)\/>/g)) {
+    const attrs = match[1] ?? match[3] ?? '';
+    const body = match[2] ?? '';
+    const name = /android:name\s*=\s*"([^"]+)"/.exec(attrs)?.[1];
+    const permission = /android:permission\s*=\s*"([^"]+)"/.exec(attrs)?.[1];
+    if (name && ALLOWED_NOTIFICATION_LISTENER.has(name)) {
+      if (permission !== NOTIFICATION_LISTENER_PERMISSION) {
+        findings.push(`${where}: Telegram notification listener must require ${NOTIFICATION_LISTENER_PERMISSION}`);
+      }
+      if (!/android:exported\s*=\s*"true"/.test(attrs)) {
+        findings.push(`${where}: Telegram notification listener must be exported for Android system binding`);
+      }
+      if (!new RegExp(`<action\\s+android:name\\s*=\\s*"android\\.service\\.notification\\.NotificationListenerService"`).test(body)) {
+        findings.push(`${where}: Telegram notification listener lacks the system NotificationListenerService action`);
+      }
+    } else if (permission === NOTIFICATION_LISTENER_PERMISSION) {
+      findings.push(`${where}: ${NOTIFICATION_LISTENER_PERMISSION} may only protect zero's Telegram notification listener`);
+    }
+  }
+};
+
 /** Every AndroidManifest.xml under a folder, skipping build output and test/debug source sets. */
 const manifestsUnder = dir => {
   const out = [];
@@ -167,9 +202,11 @@ const checkSource = () => {
   // The app's manifests (main and any flavour; debug is Metro's and never ships).
   const appDeclared = new Map();
   for (const file of manifestsUnder(path.join(root, 'android/app/src'))) {
-    const declared = manifestPermissions(fs.readFileSync(file, 'utf8'));
+    const xml = fs.readFileSync(file, 'utf8');
+    const declared = manifestPermissions(xml);
     declared.forEach((max, name) => appDeclared.set(name, max));
     checkAndroidPermissions(declared, rel(file), undefined);
+    checkAndroidNotificationListenerServices(xml, rel(file));
   }
 
   // Dependencies: their manifests are merged into the release build. Where the
@@ -184,11 +221,13 @@ const checkSource = () => {
     }
     const androidDir = path.join(root, 'node_modules', dep, 'android');
     for (const file of manifestsUnder(androidDir)) {
-      const declared = manifestPermissions(fs.readFileSync(file, 'utf8'));
+      const xml = fs.readFileSync(file, 'utf8');
+      const declared = manifestPermissions(xml);
       const effective = new Map(
         [...declared].map(([name, max]) => [name, appDeclared.has(name) ? appDeclared.get(name) : max]),
       );
       checkAndroidPermissions(effective, rel(file), undefined);
+      checkAndroidNotificationListenerServices(xml, rel(file));
     }
   }
 

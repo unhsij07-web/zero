@@ -1,5 +1,5 @@
 /**
- * Schema v5: every table has a registered model, and every model declares
+ * Schema v6: every table has a registered model, and every model declares
  * createdAt / updatedAt. WatermelonDB maintains the two columns only when the
  * model class declares them (Model/helpers.js checks `'createdAt' in model`),
  * so a model that forgot the decorators would store 0 forever.

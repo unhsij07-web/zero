@@ -34,6 +34,9 @@ export const KEPT_KEYS: ReadonlySet<string> = new Set([
   'swipeActionsEnabled',
   'listSort',
   'widgetShowAmounts',
+  // Telegram filtering is an explicit install-level preference, like the other Settings switches.
+  'telegramAutoExpenseEnabled',
+  'telegramAutoExpenseFilter',
   // a measurement of this device's keyboard, not a choice
   'quickAddKeyboardHeight',
 ]);
@@ -43,6 +46,8 @@ export const KEPT_KEYS: ReadonlySet<string> = new Set([
  * test can tell a deliberate removal from a forgotten key. @internal test
  */
 export const CLEARED_PREFIXES: readonly string[] = [
+  // the profile photo belongs to the current user, not the install
+  'profilePhotoUri',
   // years with expenses, per user id (the restore mints a new id, so old ones are orphans)
   'available-expense-years',
   // the swipe hints, shown again to whoever uses the app next

@@ -145,15 +145,12 @@ const ExpenseEntryComponent: React.FC<ExpenseEntryProps> = ({editing, draft}) =>
         {/* Editing only: money that came back on this expense (2.8 refunds). */}
         {editing ? <ExpenseRefunds expenseId={editing.id} expenseAmount={editing.amount} /> : null}
 
-        {/* No future dates: the month picker cannot browse future months, so a
-          future-dated expense would be saved and then unreachable (B4). */}
         <DatePicker
           setShowDatePicker={setShowDatePicker}
           createdAt={createdAt}
           showDatePicker={showDatePicker}
           setCreatedAt={setCreatedAt}
           label={t('transaction.dateLabel')}
-          maxDate={new Date()}
         />
 
         <View style={[gs.rowCenter, gs.gap6, gs.mb8]}>

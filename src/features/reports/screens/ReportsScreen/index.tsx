@@ -63,6 +63,7 @@ export const ReportsScreen = () => {
         selectedMonth: month.index,
         selectedYear: month.year,
         availableYears: month.availableYears,
+        allowFuture: month.allowFuture,
         onSelect: (monthIdx: number, year: number) => {
           selectMonth(monthIdx, year);
         },

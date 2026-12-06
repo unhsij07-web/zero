@@ -1,5 +1,5 @@
-import React, {memo, useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {memo, useMemo, useState} from 'react';
+import {Image, StyleSheet, View} from 'react-native';
 import Svg, {Line} from 'react-native-svg';
 import {PrimaryText} from './PrimaryText';
 
@@ -9,6 +9,7 @@ interface MeshAvatarProps {
   bgColor: string;
   textColor: string;
   meshColor: string;
+  photoUri?: string | null;
 }
 
 const GRID_COUNT = 12;
@@ -36,7 +37,14 @@ const LINE_OPACITY = 0.28;
  *    allowFontScaling={false} + numberOfLines={1}. The user's name sits
  *    beside the avatar in fully scalable text, so nothing is lost.
  */
-const MeshAvatarComponent: React.FC<MeshAvatarProps> = ({name, size = 40, bgColor, textColor, meshColor}) => {
+const MeshAvatarComponent: React.FC<MeshAvatarProps> = ({
+  name,
+  size = 40,
+  bgColor,
+  textColor,
+  meshColor,
+  photoUri,
+}) => {
   const initials = useMemo(
     () =>
       (name ?? '')
@@ -50,6 +58,8 @@ const MeshAvatarComponent: React.FC<MeshAvatarProps> = ({name, size = 40, bgColo
   );
 
   const fontSize = Math.round(size * 0.42);
+  const [failedPhotoUri, setFailedPhotoUri] = useState<string | null>(null);
+  const visiblePhotoUri = photoUri === failedPhotoUri ? null : photoUri;
 
   const meshLines = useMemo(() => {
     const step = size / GRID_COUNT;
@@ -84,12 +94,24 @@ const MeshAvatarComponent: React.FC<MeshAvatarProps> = ({name, size = 40, bgColo
 
   return (
     <View style={[styles.container, {width: size, height: size, borderRadius: size / 2, backgroundColor: bgColor}]}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
-        {meshLines}
-      </Svg>
-      <PrimaryText size={fontSize} weight="bold" color={textColor} numberOfLines={1} allowFontScaling={false}>
-        {initials}
-      </PrimaryText>
+      {visiblePhotoUri ? (
+        <Image
+          source={{uri: visiblePhotoUri}}
+          style={styles.photo}
+          resizeMode="cover"
+          accessible={false}
+          onError={() => setFailedPhotoUri(visiblePhotoUri)}
+        />
+      ) : (
+        <>
+          <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
+            {meshLines}
+          </Svg>
+          <PrimaryText size={fontSize} weight="bold" color={textColor} numberOfLines={1} allowFontScaling={false}>
+            {initials}
+          </PrimaryText>
+        </>
+      )}
     </View>
   );
 };
@@ -100,6 +122,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  photo: {width: '100%', height: '100%'},
 });
 
 export const MeshAvatar = memo(MeshAvatarComponent);

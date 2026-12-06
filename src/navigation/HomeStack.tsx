@@ -10,6 +10,8 @@ import {useThemeColors} from '../ui/hooks/useThemeColors';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ReportsScreen} from '../features/reports/screens/ReportsScreen';
 import {MoneyScreen} from '../features/money/screens/MoneyScreen';
+import {LoansScreen} from '../features/loans/screens/LoansScreen';
+import {AddLoanScreen} from '../features/loans/screens/AddLoanScreen';
 import {CategoryScreen} from '../features/categories/screens/CategoryScreen';
 import {SettingsScreen} from '../features/settings/screens/SettingsScreen';
 import {DiagnosticsScreen} from '../features/settings/screens/DiagnosticsScreen';
@@ -90,6 +92,20 @@ const MoneyIcon = ({color}: {color: string}) => {
   );
 };
 
+const LoansIcon = ({color}: {color: string}) => {
+  const {t} = useTranslation();
+  return (
+    <View style={[gs.center, gs.minW70]}>
+      <View style={[gs.h26, gs.center]}>
+        <Icon name="landmark" size={ICON_SIZE} color={color} />
+      </View>
+      <Text {...TAB_LABEL_TEXT} style={[gs.text10, gs.fontMedium, gs.noFontPadding, gs.textCenter, gs.mt2, {color}]}>
+        {t('tabs.loans')}
+      </Text>
+    </View>
+  );
+};
+
 const CategoriesIcon = ({color}: {color: string}) => {
   const {t} = useTranslation();
   return (
@@ -161,6 +177,11 @@ const TabStack = () => {
         component={MoneyScreen}
         options={{headerShown: false, tabBarIcon: MoneyIcon, tabBarAccessibilityLabel: t('tabs.money')}}
       />
+      <Tab.Screen
+        name="LoansScreen"
+        component={LoansScreen}
+        options={{headerShown: false, tabBarIcon: LoansIcon, tabBarAccessibilityLabel: t('tabs.loans')}}
+      />
     </Tab.Navigator>
   );
 };
@@ -175,6 +196,7 @@ export const HomeStack = () => {
       <Stack.Screen name="UpdateTransactionScreen" component={UpdateTransactionScreen} />
       <Stack.Screen name="RefundScreen" component={RefundScreen} />
       <Stack.Screen name="AddIncomeScreen" component={AddIncomeScreen} />
+      <Stack.Screen name="AddLoanScreen" component={AddLoanScreen} />
       <Stack.Screen name="UpdateIncomeScreen" component={UpdateIncomeScreen} />
       <Stack.Screen name="AddCategoryScreen" component={AddCategoryScreen} />
       <Stack.Screen name="UpdateCategoryScreen" component={UpdateCategoryScreen} />

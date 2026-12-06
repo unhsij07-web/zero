@@ -24,6 +24,8 @@ const manifest = (...permissions: string[]): string =>
   `<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n${permissions.join('\n')}\n</manifest>`;
 const permission = (name: string, maxSdk?: number): string =>
   `<uses-permission android:name="android.permission.${name}"${maxSdk === undefined ? '' : ` android:maxSdkVersion="${maxSdk}"`} />`;
+const telegramListener = (permissionName = 'android.permission.BIND_NOTIFICATION_LISTENER_SERVICE'): string =>
+  `<application><service android:name=".telegram.TelegramNotificationListener" android:permission="${permissionName}" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service></application>`;
 
 const CLEAN_APP = manifest(permission('READ_EXTERNAL_STORAGE', 32), permission('WRITE_EXTERNAL_STORAGE', 32));
 
@@ -60,7 +62,11 @@ it('passes a clean tree (the debug manifest’s INTERNET never ships)', () => {
 });
 
 it.each([
-  ['a permission nobody listed', {appManifest: manifest(permission('POST_NOTIFICATIONS'))}, 'POST_NOTIFICATIONS'],
+  [
+    'notification-listener binding as a uses-permission',
+    {appManifest: manifest(permission('BIND_NOTIFICATION_LISTENER_SERVICE'))},
+    'BIND_NOTIFICATION_LISTENER_SERVICE',
+  ],
   ['the network', {appManifest: manifest(permission('INTERNET'))}, 'INTERNET'],
   [
     'a dependency asking for calendars',
@@ -76,6 +82,42 @@ it.each([
   const result = run(tree as Tree); // each row is a partial Tree literal
   expect(result.status).toBe(1);
   expect(result.output).toContain(mention);
+});
+
+it('allows Android notification permission for reminders and a protected Telegram listener only', () => {
+  const allowed = run({
+    appManifest: manifest(
+      permission('POST_NOTIFICATIONS'),
+      permission('RECEIVE_BOOT_COMPLETED'),
+      telegramListener(),
+    ),
+  });
+  expect(allowed.status).toBe(0);
+  expect(allowed.output).toContain('check-no-read: clean');
+
+  const unprotected = run({
+    appManifest: manifest(permission('POST_NOTIFICATIONS'), telegramListener('')),
+  });
+  expect(unprotected.status).toBe(1);
+  expect(unprotected.output).toContain('must require android.permission.BIND_NOTIFICATION_LISTENER_SERVICE');
+
+  const misplaced = run({
+    appManifest: manifest(
+      `<application><service android:name=".quickadd.QuickAddTileService" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true" /></application>`,
+    ),
+  });
+  expect(misplaced.status).toBe(1);
+  expect(misplaced.output).toContain('may only protect zero\\'s Telegram notification listener');
+
+  const dependencyListener = run({
+    depManifests: {
+      'react-native-fs': manifest(
+        `<application><service android:name="com.example.NotificationListener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true" /></application>`,
+      ),
+    },
+  });
+  expect(dependencyListener.status).toBe(1);
+  expect(dependencyListener.output).toContain('may only protect zero\\'s Telegram notification listener');
 });
 
 it('judges a dependency’s uncapped storage permission by the app’s cap, as the manifest merger does', () => {

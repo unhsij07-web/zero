@@ -11,6 +11,8 @@ import {useBudgetActions} from '../../../../ui/hooks/useBudgetActions';
 import {useSettingsPreferences} from '../../hooks/useSettingsPreferences';
 import {useSettingsLinks} from '../../hooks/useSettingsLinks';
 import {useDataActions} from '../../hooks/useDataActions';
+import {useProfilePhotoActions} from '../../hooks/useProfilePhotoActions';
+import {useTelegramAutoExpenseSettings} from '../../hooks/useTelegramAutoExpenseSettings';
 
 /**
  * The Settings screen's state, grouped by section: preferences, the budget
@@ -43,6 +45,8 @@ export const useSettings = () => {
     colors: useThemeColors(),
     userName,
     preferences: useSettingsPreferences(),
+    profilePhoto: useProfilePhotoActions(),
+    telegramAutoExpense: useTelegramAutoExpenseSettings(),
     budget: {current: currentBudget, monthLabel, yearMonth, save: handleBudgetSave, remove: handleBudgetRemove},
     links: useSettingsLinks(),
     data: useDataActions(),

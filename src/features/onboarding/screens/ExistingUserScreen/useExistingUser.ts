@@ -20,6 +20,9 @@ import {validateExportEnvelope} from '../../../../data/backup/export/validate';
 import {MAX_IMPORT_BYTES, loadBackupFile} from '../../../../data/backup/import/loadBackupFile';
 import {wipeUserStorage} from '../../../../platform/storageInventory';
 import {resetSession} from '../../../../store/rootReducer';
+import {clearStoredProfilePhoto} from '../../../../platform/profilePhoto';
+import {cancelLoanReminder} from '../../../../platform/loanNotifications';
+import {getAllLoanIds} from '../../../../data/services/loanService';
 
 type ImportedData = ExportData;
 
@@ -34,6 +37,8 @@ interface SyncStatus {
   debts: EntityStatus;
   budgets: EntityStatus;
   incomes: EntityStatus;
+  loans: EntityStatus;
+  loanPayments: EntityStatus;
 }
 
 interface SyncStats {
@@ -43,6 +48,8 @@ interface SyncStats {
   debts: number;
   budgets: number;
   incomes: number;
+  loans: number;
+  loanPayments: number;
   autoCreated: number;
   /** Extra income categories folded into one (Free has one), and the one kept. */
   mergedIncome: number;
@@ -58,6 +65,8 @@ const allStatuses = (status: EntityStatus): SyncStatus => ({
   debts: status,
   budgets: status,
   incomes: status,
+  loans: status,
+  loanPayments: status,
 });
 
 // `as const` keeps the values literal so t() type-checks the keys; one entry per LoadedBackup reason.
@@ -96,6 +105,8 @@ const EMPTY_STATS: SyncStats = {
   debts: 0,
   budgets: 0,
   incomes: 0,
+  loans: 0,
+  loanPayments: 0,
   autoCreated: 0,
   mergedIncome: 0,
   incomeCategoryKept: null,
@@ -217,6 +228,7 @@ export const useExistingUser = () => {
         }
       }
 
+      const oldLoanIds = await getAllLoanIds();
       setFileName(res.name ?? 'data.json');
       setUploadMessage({key: 'existingUser.syncingData'});
       setIsSyncing(true);
@@ -237,8 +249,21 @@ export const useExistingUser = () => {
         setSyncStatus(prev => ({...prev, [phase]: 'syncing'}));
       });
 
+      for (const loanId of oldLoanIds) {
+        try {
+          cancelLoanReminder(loanId);
+        } catch (error) {
+          appendErrorLog(error, false);
+        }
+      }
+
       // The restored data replaced everything: what was derived from the old
       // data goes before the stores load the new (audit §3.10).
+      try {
+        await clearStoredProfilePhoto();
+      } catch (error) {
+        appendErrorLog(error, false);
+      }
       try {
         wipeUserStorage();
       } catch (error) {
@@ -269,6 +294,8 @@ export const useExistingUser = () => {
         debts: stats.debts,
         budgets: stats.budgets,
         incomes: stats.incomes,
+        loans: stats.loans,
+        loanPayments: stats.loanPayments,
         autoCreated: stats.autoCreatedCategories + stats.autoCreatedDebtors,
         mergedIncome: stats.mergedIncomeCategories,
         incomeCategoryKept: stats.incomeCategoryKept,

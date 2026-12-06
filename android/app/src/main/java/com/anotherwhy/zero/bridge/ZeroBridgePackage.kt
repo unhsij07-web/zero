@@ -17,11 +17,18 @@ class ZeroBridgePackage : BaseReactPackage() {
       when (name) {
         NativeWidgetBridgeSpec.NAME -> WidgetBridgeModule(reactContext)
         NativeQuickAddWindowSpec.NAME -> QuickAddWindowModule(reactContext)
+        NativeLoanNotificationsSpec.NAME -> LoanNotificationsModule(reactContext)
+        NativeTelegramAutoExpenseSpec.NAME -> TelegramAutoExpenseModule(reactContext)
         else -> null
       }
 
   override fun getReactModuleInfoProvider(): ReactModuleInfoProvider = ReactModuleInfoProvider {
-    listOf(NativeWidgetBridgeSpec.NAME, NativeQuickAddWindowSpec.NAME).associateWith { name ->
+    listOf(
+        NativeWidgetBridgeSpec.NAME,
+        NativeQuickAddWindowSpec.NAME,
+        NativeLoanNotificationsSpec.NAME,
+        NativeTelegramAutoExpenseSpec.NAME,
+    ).associateWith { name ->
       ReactModuleInfo(
           name = name,
           className = name,

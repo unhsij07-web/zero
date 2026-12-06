@@ -11,6 +11,8 @@ import {Budget} from '../database/models/Budget';
 import {Account} from '../database/models/Account';
 import {Refund} from '../database/models/Refund';
 import {Income} from '../database/models/Income';
+import {Loan} from '../database/models/Loan';
+import {LoanPayment} from '../database/models/LoanPayment';
 import {MODEL_CLASSES} from '../database/models/modelClasses';
 import {defaultAccountId} from '../database/defaultAccount';
 import {buildImportPlan, categoryKey, type ImportStats} from '../backup/import/planner';
@@ -50,6 +52,8 @@ type ImportPhase =
   | 'incomes'
   | 'debts'
   | 'budgets'
+  | 'loans'
+  | 'loanPayments'
   | 'writing'
   | 'committed';
 
@@ -246,6 +250,43 @@ export const importAllData = async (
     );
 
     await yieldToUi();
+    onProgress?.('loans');
+    const loanIdByKey = new Map<string, string>();
+    const newLoans = plan.loans.map(planned => {
+      const id = planned.key;
+      loanIdByKey.set(planned.key, id);
+      return database.get<Loan>('loans').prepareCreate(loan => {
+        loan._raw.id = id;
+        loan.userId = userId;
+        loan.name = planned.name;
+        loan.totalAmount = planned.totalAmount;
+        loan.monthlyEmi = planned.monthlyEmi;
+        loan.dueDay = planned.dueDay;
+        loan.startDate = planned.startDate;
+        loan.active = planned.active;
+        keepTimestamps(loan, planned);
+      });
+    });
+
+    await yieldToUi();
+    onProgress?.('loanPayments');
+    const newLoanPayments = plan.loanPayments.map(planned => {
+      const loanId = loanIdByKey.get(planned.loanKey);
+      if (!loanId) {
+        throw new Error('Import plan references a loan payment without its loan');
+      }
+      return database.get<LoanPayment>('loan_payments').prepareCreate(payment => {
+        payment._raw.id = nanoid(24);
+        payment.userId = userId;
+        payment.loanId = loanId;
+        payment.dueDate = planned.dueDate;
+        payment.amount = planned.amount;
+        payment.status = planned.status;
+        keepTimestamps(payment, planned);
+      });
+    });
+
+    await yieldToUi();
     onProgress?.('writing');
     await yieldToUi();
     // Deliberate exception to WatermelonDB's "pass prepared records to batch()
@@ -267,6 +308,8 @@ export const importAllData = async (
       ...newIncomes,
       ...newDebts,
       ...newBudgets,
+      ...newLoans,
+      ...newLoanPayments,
     ]);
   });
   try {
